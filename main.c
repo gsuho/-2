@@ -5,16 +5,6 @@
 /* ============================
    ENUM 정의 – 시스템 공통 사용
    ============================ */
-typedef enum { //지워야함
-    OBS_NONE,
-    OBS_FRONT,
-    OBS_LEFT,
-    OBS_RIGHT,
-    OBS_FL,
-    OBS_FR,
-    OBS_LR,
-    OBS_FLR
-} ObstacleCode; //지워야함
 
 struct Obstacle {
     bool IsFront;
@@ -39,9 +29,9 @@ typedef enum {
 
 /* ============================
    센서 인터페이스 (DFD 1.x)
+    // TODO: 장애물 감지 방법 정해서 구현
    ============================ */
 bool FrontSensor_Interface(void) {
-    // TODO: HW 에뮬레이션 또는 랜덤값/파일 입력
     return false;
 }
 
@@ -64,15 +54,6 @@ bool DustSensor_Interface(void) {
    ============================ */
 struct Obstacle Determine_Obstacle_Location(bool front, bool left, bool right)
 {
-    // if (front && left && right) return OBS_FLR;
-    // if (front && left) return OBS_FL;
-    // if (front && right) return OBS_FR;
-    // if (left && right) return OBS_LR;
-    // if (front) return OBS_FRONT;
-    // if (left) return OBS_LEFT;
-    // if (right) return OBS_RIGHT;
-    // return OBS_NONE;
-
     struct Obstacle obstacleInfo;
     obstacleInfo.IsFront = front;
     obstacleInfo.IsLeft = left;
@@ -144,22 +125,22 @@ void Controller(struct Obstacle obs, bool dust)
         break;
 
     case ST_MOVE_BACKWARD: //
-        if (obs.IsRight && obs.IsLeft) //keep backward
+        if (obs.IsLeft && obs.IsRight) //keep backward
             current_state = ST_MOVE_BACKWARD; //한번더 할당 또는 아예 그대로
-        break;
-        if (!obs.IsLeft) //왼쪽 장애물 없을때
+        else if (!obs.IsLeft) //왼쪽 장애물 없을때
             current_state = ST_TURN_LEFT; //좌회전으로 전환
+        else if (obs.IsLeft && !obs.IsRight)//우회전
+            current_state = ST_TURN_RIGHT;
         break;
-        if //여기부터 하면 됩니다~
 
     case ST_TURN_LEFT:
-        if (obs == OBS_NONE)
-            current_state = ST_MOVE_FORWARD;
+        //무조건 전진으로 돌아가기
+        current_state = ST_MOVE_FORWARD;
         break;
 
     case ST_TURN_RIGHT:
-        if (obs == OBS_NONE)
-            current_state = ST_MOVE_FORWARD;
+        //무조건 전진으로 돌아가기
+        current_state = ST_MOVE_FORWARD;
         break;
     }
 
